@@ -115,7 +115,9 @@
       if (!site) site = JSON.parse(await fetchFile('site.json', token));
       const m = location.hash.match(/^#\/p\/([\w-]+)$/);
       if (m) {
-        const item = (site.projects || []).concat(site.accounts || [], site.pages || []).find((x) => x.page === m[1]);
+        const find = () => (site.projects || []).concat(site.accounts || [], site.pages || []).find((x) => x.page === m[1]);
+        let item = find();
+        if (!item) { site = JSON.parse(await fetchFile('site.json', token)); item = find(); }
         $('title').textContent = item ? item.title : 'ページ';
         $('lead').textContent = item ? (item.description || '') : '';
         $('page-body').innerHTML = sanitize(await fetchFile(`pages/${m[1]}.html`, token));
